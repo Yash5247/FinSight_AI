@@ -22,3 +22,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Personal (not for GitHub)
+INTERVIEW_PREP.md
