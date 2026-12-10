@@ -51,6 +51,15 @@ class Settings(BaseSettings):
     host: str = Field(default="0.0.0.0")
     port: int = Field(default=8000)
 
+    # Research, persistence, and limits
+    sqlite_path: str = Field(default="data/finsight.db")
+    rules_dir: str = Field(default="rules")
+    agent_timeout_seconds: float = Field(default=25.0, ge=0.01, le=120)
+    research_max_concurrency: int = Field(default=4, ge=1, le=16)
+    rate_limit_per_minute: int = Field(default=30, ge=1, le=600)
+    use_llm_judge: bool = Field(default=False)
+    benchmark_results_path: str = Field(default="benchmarks/results/latest.json")
+
     @property
     def cors_origin_list(self) -> List[str]:
         """Parse comma-separated CORS origins into a list."""

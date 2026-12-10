@@ -84,7 +84,8 @@ class PineconeService:
         page_texts: List[str],
         filename: str,
         company_name: Optional[str] = None,
-    ) -> tuple[str, int]:
+        owner_id: Optional[str] = None,
+    ) -> tuple[str, int, list[dict]]:
         """
         Chunk, embed, and store a document in Pinecone.
 
@@ -103,6 +104,7 @@ class PineconeService:
                         "source": filename,
                         "page": page_num,
                         "company_name": company_name or "Unknown",
+                        "owner_id": owner_id or "",
                     },
                 )
             )
@@ -119,6 +121,16 @@ class PineconeService:
 
             vector_store = self._get_vector_store()
             vector_store.add_documents(chunks)
+            stored = [
+                {
+                    "evidence_id": f"{document_id}:{chunk.metadata.get('chunk_index', idx)}",
+                    "chunk_index": int(chunk.metadata.get("chunk_index", idx)),
+                    "page": chunk.metadata.get("page"),
+                    "company_name": chunk.metadata.get("company_name"),
+                    "text": chunk.page_content,
+                }
+                for idx, chunk in enumerate(chunks)
+            ]
 
             logger.info(
                 "Indexed document %s (%s): %d chunks",
@@ -126,7 +138,7 @@ class PineconeService:
                 filename,
                 len(chunks),
             )
-            return document_id, len(chunks)
+            return document_id, len(chunks), stored
         except VectorStoreError:
             raise
         except Exception as exc:
@@ -137,10 +149,18 @@ class PineconeService:
         query: str,
         document_id: Optional[str] = None,
         top_k: Optional[int] = None,
+        owner_id: Optional[str] = None,
+        document_ids: Optional[List[str]] = None,
     ) -> List[Document]:
-        """Retrieve relevant document chunks for a query."""
+        """Retrieve relevant chunks. Unscoped cross-user search is rejected."""
+        if not owner_id:
+            raise VectorStoreError("Retrieval requires an owner scope.")
         k = top_k or self._settings.top_k
-        filter_dict = {"document_id": document_id} if document_id else None
+        filter_dict: dict = {"owner_id": owner_id}
+        if document_id:
+            filter_dict["document_id"] = document_id
+        elif document_ids:
+            filter_dict["document_id"] = {"$in": document_ids}
 
         try:
             vector_store = self._get_vector_store()
@@ -171,13 +191,14 @@ class PineconeService:
         except Exception as exc:
             raise VectorStoreError(f"Similarity search failed: {exc}") from exc
 
-    def document_exists(self, document_id: str) -> bool:
-        """Check if a document has vectors in the index."""
+    def document_exists(self, document_id: str, owner_id: str) -> bool:
+        """Check if this owner has vectors for a document."""
         try:
             results = self.similarity_search(
                 query="annual report financial highlights",
                 document_id=document_id,
                 top_k=1,
+                owner_id=owner_id,
             )
             return len(results) > 0
         except DocumentNotFoundError:

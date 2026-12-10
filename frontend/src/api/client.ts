@@ -24,9 +24,19 @@ export function getApiDisplayUrl(): string {
 }
 
 const API_BASE = getApiBaseUrl();
-const RENDER_WAKE_RETRIES = 4;
+const HOSTED = import.meta.env.PROD;
+const RENDER_WAKE_RETRIES = HOSTED ? 4 : 1;
 const RENDER_WAKE_DELAY_MS = 8000;
-const REQUEST_TIMEOUT_MS = 90000;
+const REQUEST_TIMEOUT_MS = HOSTED ? 90000 : 8000;
+const OWNER_KEY = "finsight_owner_token";
+
+export function getOwnerToken(): string {
+  const existing = localStorage.getItem(OWNER_KEY);
+  if (existing && /^[A-Za-z0-9_-]{8,128}$/.test(existing)) return existing;
+  const created = crypto.randomUUID();
+  localStorage.setItem(OWNER_KEY, created);
+  return created;
+}
 
 class ApiConnectionError extends Error {
   constructor(message: string) {
@@ -39,14 +49,44 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function formatDetail(detail: unknown, fallback: string): string {
+  if (typeof detail === "string" && detail.trim()) return detail;
+  if (Array.isArray(detail)) {
+    const parts = detail
+      .map((item) => {
+        if (typeof item === "string") return item;
+        if (item && typeof item === "object" && "msg" in item) {
+          const record = item as { msg?: unknown; loc?: unknown[] };
+          const msg = typeof record.msg === "string" ? record.msg : "";
+          const loc = Array.isArray(record.loc)
+            ? record.loc.filter((part) => part !== "body" && part !== "query").join(".")
+            : "";
+          return loc && msg ? `${loc}: ${msg}` : msg;
+        }
+        return "";
+      })
+      .filter(Boolean);
+    if (parts.length) return parts.join(" ");
+  }
+  return fallback;
+}
+
 async function handleResponse<T>(response: Response): Promise<T> {
   if (!response.ok) {
-    let message = `Request failed with status ${response.status}`;
+    const fallback =
+      response.status === 401
+        ? "This browser session is not allowed to use that request."
+        : response.status === 403
+          ? "You do not have access to that document."
+          : response.status === 429
+            ? "Too many requests. Wait a minute and try again."
+            : `The request failed (${response.status}).`;
+    let message = fallback;
     try {
-      const error: ApiError = await response.json();
-      message = error.detail || message;
+      const error: ApiError & { detail?: unknown } = await response.json();
+      message = formatDetail(error.detail, fallback);
     } catch {
-      // use default message
+      // use the status fallback
     }
     throw new Error(message);
   }
@@ -62,7 +102,14 @@ async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
     const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
     try {
-      const response = await fetch(url, { ...init, signal: controller.signal });
+      const response = await fetch(url, {
+        ...init,
+        signal: controller.signal,
+        headers: {
+          "X-Owner-Token": getOwnerToken(),
+          ...(init?.headers || {}),
+        },
+      });
       clearTimeout(timeout);
       return response;
     } catch (error) {
@@ -77,17 +124,20 @@ async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
         continue;
       }
 
+      if (!HOSTED) {
+        throw new ApiConnectionError(
+          "The local API is not running. From the backend folder, run python run.py, then retry."
+        );
+      }
+
       if (isAbort) {
         throw new ApiConnectionError(
-          `Backend timed out waking up on Render (free tier can take up to 60s). ` +
-            `Click Retry or open ${RENDER_BACKEND_URL}/health in a new tab first, then refresh this page.`
+          "The hosted API timed out while waking up. Open the health URL, wait for it to respond, then retry."
         );
       }
 
       throw new ApiConnectionError(
-        `Cannot connect to backend at ${getApiDisplayUrl()}. ` +
-          `If Render free tier was sleeping, click Retry and wait ~60 seconds. ` +
-          `Direct test: ${RENDER_BACKEND_URL}/health`
+        `Cannot reach the hosted API at ${getApiDisplayUrl()}. The free instance may be asleep. Retry in about a minute.`
       );
     }
   }
@@ -132,4 +182,37 @@ export async function sendChatMessage(
 export async function checkHealth(): Promise<HealthResponse> {
   const response = await apiFetch("/health");
   return handleResponse<HealthResponse>(response);
+}
+
+export async function startResearch(question: string, documentIds: string[]) {
+  const response = await apiFetch("/research", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question, document_ids: documentIds }),
+  });
+  return handleResponse<import("../types").ResearchRun>(response);
+}
+
+export async function fetchResearch(runId: string) {
+  const response = await apiFetch(`/research/${runId}`);
+  return handleResponse<import("../types").ResearchRun>(response);
+}
+
+export async function submitFeedback(runId: string, comment: string, changes?: { rule_file: string; changes: Record<string, number> }) {
+  const response = await apiFetch(`/research/${runId}/feedback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ comment, rule_file: changes?.rule_file, changes: changes?.changes }),
+  });
+  return handleResponse<{ feedback_id: string; proposal_id: string | null; status: string }>(response);
+}
+
+export async function approveProposal(proposalId: string) {
+  const response = await apiFetch(`/rules/proposals/${proposalId}/approve`, { method: "POST" });
+  return handleResponse<{ status: string; proposal_id: string }>(response);
+}
+
+export async function fetchBenchmark() {
+  const response = await apiFetch("/benchmarks/latest");
+  return handleResponse<import("../types").BenchmarkReport>(response);
 }

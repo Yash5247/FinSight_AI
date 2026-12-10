@@ -1,0 +1,8 @@
+{
+  "version": "2026-12-11.1",
+  "note": "List prices used only for estimates. They are not an invoice.",
+  "prices_per_million_tokens_usd": {
+    "gpt-4o-mini": {"input": 0.15, "output": 0.6},
+    "text-embedding-3-small": {"input": 0.02, "output": 0}
+  }
+}

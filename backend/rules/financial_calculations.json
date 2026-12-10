@@ -1,0 +1,10 @@
+{
+  "version": "2026-12-11.1",
+  "description": "Deterministic ratio definitions. Values are never taken from model prose.",
+  "metrics": ["revenue_growth", "profit_margin", "debt_to_equity", "roe"],
+  "percent_metrics": ["revenue_growth", "profit_margin", "roe"],
+  "require_matching_currency": true,
+  "require_matching_unit": true,
+  "require_matching_statement": true,
+  "numeric_tolerance": "0.05"
+}

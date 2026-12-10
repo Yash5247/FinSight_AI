@@ -70,7 +70,7 @@ The **frontend on Vercel is only the UI**. Upload and Chat require the **FastAPI
 7. Copy your backend URL, e.g. `https://finsight-ai-backend.onrender.com`
 8. Test: open `https://YOUR-BACKEND.onrender.com/health` — should return `{"status":"ok",...}`
 
-> **Note:** Render free tier sleeps after 15 min idle. First request may take ~30 seconds to wake up.
+> **Note:** Render free tier sleeps after 15 min idle. First request may take ~30 seconds to wake up. The research history database is SQLite at `SQLITE_PATH`. Render's disk is ephemeral, so that history is lost on restart unless you attach a persistent disk or move the repository to an external database. Pinecone vectors remain, but a document without a matching owner row is not returned.
 
 ---
 

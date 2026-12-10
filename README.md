@@ -1,6 +1,6 @@
 # FinSight AI
 
-### Enterprise-Grade RAG Platform for Financial Document Intelligence
+### Financial report RAG with verified calculations and quality gates
 
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)](https://react.dev)
 [![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
@@ -8,7 +8,9 @@
 [![OpenAI](https://img.shields.io/badge/OpenAI-GPT--4o--mini-412991?logo=openai&logoColor=white)](https://openai.com)
 [![Pinecone](https://img.shields.io/badge/Pinecone-Vector_DB-000000)](https://pinecone.io)
 
-**Live Demo:** Deploy frontend on [Vercel](https://vercel.com) · Backend on [Render](https://render.com)
+**Live Demo:** Frontend on Vercel · Backend on Render (`https://finsight-ai-iw2a.onrender.com`)
+
+The checked-in benchmark is a **synthetic fixture run**. Live model APIs were not called for those numbers. See [Benchmark](#benchmark).
 
 > **Upload/Chat not working?** See **[SETUP_GUIDE.md](./SETUP_GUIDE.md)** (beginner-friendly) or **[DEPLOYMENT.md](./DEPLOYMENT.md)**
 
@@ -50,8 +52,9 @@ FinSight AI implements a **production RAG pipeline** that:
 |------|----------------|
 | **Frontend** | React 18, TypeScript, Vite, Framer Motion animations, responsive glassmorphism UI |
 | **Backend** | FastAPI with modular service architecture, Pydantic validation, structured logging |
-| **AI / ML** | LangChain RAG chain, OpenAI embeddings + chat, Pinecone vector database |
-| **DevOps** | Docker, docker-compose, Render blueprint, Vercel deployment config |
+| **AI / ML** | Owner-scoped RAG, BM25 plus Pinecone fusion, deterministic ratios, quality gate, bounded retries |
+| **Storage** | Pinecone for vectors, SQLite for ownership, runs, and rule proposals |
+| **DevOps** | Docker, GitHub Actions, Vercel, Render |
 | **Best Practices** | Type hints, error handling, CORS, environment-based config, API documentation |
 
 ---
@@ -63,7 +66,8 @@ flowchart TB
     subgraph Client["Frontend — React + Vite"]
         Home[Landing Page]
         Upload[PDF Upload]
-        Chat[AI Chat + Citations]
+        Chat[Chat]
+        Research[Research]
     end
 
     subgraph API["Backend — FastAPI"]
@@ -94,9 +98,12 @@ flowchart TB
 - **Smart PDF Ingestion** — Drag-and-drop upload with company auto-detection
 - **Vector Indexing** — Automatic chunking, embedding, and Pinecone storage
 - **Natural Language Q&A** — Ask about revenue, margins, risks, dividends, CEO messages
-- **Source Citations** — Page-level excerpts with similarity scores
-- **Document Scoping** — Search across all reports or filter to a single document
-- **Production Ready** — Dockerized, deployable, with health checks and error handling
+- **Source citations** — page, filename, and evidence id when a claim uses retrieved text
+- **Verified research** — `/research` plans the question, retrieves, calculates ratios in Python, checks claims, and can retry twice
+- **Session isolation** — `X-Owner-Token` limits upload, chat, and research to that caller's documents
+- **Benchmark page** — reads `GET /benchmarks/latest` and labels fixture runs that did not call a live model
+
+Chat (`POST /chat`) is unchanged in shape: `{ answer, citations, document_id }`. It now requires the owner header and will not search another user's vectors.
 
 ---
 
@@ -143,7 +150,17 @@ FinSight/
 |--------|----------|-------------|
 | `GET` | `/health` | Service health check |
 | `POST` | `/upload` | Upload PDF, index in Pinecone |
-| `POST` | `/chat` | Ask question, get cited answer |
+| `POST` | `/chat` | Cited answer. Requires `X-Owner-Token`. |
+| `POST` | `/research` | Planned research run with evaluation |
+| `GET` | `/research/history` | This session's runs |
+| `GET` | `/research/{run_id}` | Full run |
+| `GET` | `/research/{run_id}/status` | Status summary |
+| `GET` | `/research/{run_id}/events` | SSE replay of stored agent events |
+| `POST` | `/research/{run_id}/feedback` | Comment and optional rule proposal |
+| `GET` | `/rules/proposals` | Pending and approved proposals |
+| `POST` | `/rules/proposals/{id}/approve` | Activate an allowlisted override |
+| `GET` | `/rules/proposals/{id}/export` | Markdown for review. Does not edit the repo. |
+| `GET` | `/benchmarks/latest` | Last benchmark file, or a not-executed payload |
 
 Interactive docs: `http://localhost:8000/docs`
 
@@ -191,6 +208,7 @@ Open **http://localhost:5173**
 3. Add env vars from `backend/.env.example`
 4. Set `CORS_ORIGINS` to your Vercel URL
 5. Deploy
+6. Optional: mount a disk and set `SQLITE_PATH` so research history survives restarts
 
 ---
 
@@ -202,9 +220,69 @@ Open **http://localhost:5173**
 
 See `backend/.env.example` and `frontend/.env.example` for full list.
 
----
+On Render, set `SQLITE_PATH` to a persistent disk if you need run history after restart. Without that, history is local to the instance and can disappear.
 
-## Author
+## Testing
+cd backend
+python -m pytest -q
+python -m benchmarks.run_benchmark
+```
+
+```bash
+cd frontend
+npm test
+npm run lint
+npm run build
+```
+
+## Benchmark
+
+`backend/benchmarks/results/latest.json` was produced by `python -m benchmarks.run_benchmark` on 40 synthetic snippets. `live_api` is `not_executed`. Token totals are 0. These are not scores on real filings.
+
+| Measure | Baseline | Verified pipeline |
+|----------|----------|-------------------|
+| Numeric accuracy (11 applicable cases) | 9.09% | 100% |
+| Correct abstention | 0% | 100% |
+| Citation precision | 73.33% | 100% |
+| Retrieval recall | 52.5% | 96.67% |
+| Injection rejection | 0% | 100% |
+| Hard-failure handling | 0% | 100% |
+| Expected text present | 52.94% | 88.24% |
+| Mean latency | 0 ms | 3.67 ms |
+| Mean retries | 0 | 0.2 |
+
+The verified pipeline still misses some expected-text fixtures (88.24%) and does not retrieve every gold chunk (96.67%). Citation precision is averaged only over scores stored as floats; a few mismatch cases record `0` as an integer and are left out of that average. Do not quote these as accuracy on real filings.
+
+## Files to read
+
+- `backend/app/research/orchestrator.py` — routing, parallel agents, retries
+- `backend/app/research/finance.py` — Decimal ratios
+- `backend/app/research/evaluation.py` — weights and the pass rule
+- `backend/app/research/verification.py` — hard failures
+- `backend/app/services/pinecone_service.py` — owner filter
+- `backend/rules/` — versioned rules
+- `docs/ADR-001-orchestration.md` — why this is not LangGraph
+- `docs/TECHNICAL_WALKTHROUGH.md` — failure path
+- `docs/DEMO_SCRIPT.md` — three-minute walkthrough
+
+## Known limitations
+
+- Render's filesystem is ephemeral. SQLite history disappears on restart unless you attach a disk or move the repository to Postgres. Pinecone vectors remain, but without the SQLite owner row they are not returned.
+- Documents uploaded before owner metadata cannot be searched until they are uploaded again.
+- The planner is keyword-based. It will misread unusual wording.
+- Tables and scanned PDFs are still weak. There is no OCR.
+- `USE_LLM_JUDGE` defaults to false. Chat still calls the LLM; research ratios do not.
+- Multi-company ratios in one bag of chunks can mix companies. The comparison case in the fixture set does not claim a single correct growth rate for that reason.
+- No screenshots are checked in of the new research panels.
+
+## Roadmap
+
+- Accounts instead of a browser token
+- OCR and table extraction
+- Company-scoped calculations when several reports are selected
+- A live benchmark on public filings, reported separately from the fixture file
+
+---
 
 **Yash** — Full-Stack AI Engineer
 

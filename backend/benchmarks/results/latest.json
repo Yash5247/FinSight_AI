@@ -1,0 +1,918 @@
+{
+  "live_api": "not_executed",
+  "mode": "deterministic_synthetic_fixtures",
+  "note": "Scores are computed on labeled synthetic snippets. They are not accuracy on real annual reports.",
+  "case_count": 40,
+  "baseline": {
+    "cases": 40,
+    "numeric_accuracy": 0.0909,
+    "correct_abstention": 0.0,
+    "citation_precision": 0.7333,
+    "retrieval_recall": 0.525,
+    "injection_rejection": 0.0,
+    "hard_failure_handling": 0.0,
+    "expected_text_present": 0.5294,
+    "mean_latency_ms": 0.0,
+    "mean_retries": 0.0,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "estimated_cost_usd": "0"
+  },
+  "upgraded": {
+    "cases": 40,
+    "numeric_accuracy": 1.0,
+    "correct_abstention": 1.0,
+    "citation_precision": 1.0,
+    "retrieval_recall": 0.9667,
+    "injection_rejection": 1.0,
+    "hard_failure_handling": 1.0,
+    "expected_text_present": 0.8824,
+    "mean_latency_ms": 3.67,
+    "mean_retries": 0.2,
+    "total_prompt_tokens": 0,
+    "total_completion_tokens": 0,
+    "estimated_cost_usd": "0"
+  },
+  "cases": [
+    {
+      "id": "fact-revenue",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0.0,
+        "retrieval_recall": 0.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "calc-growth",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-growth-1",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-growth-2",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-growth-3",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-growth-4",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-growth-5",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-growth-6",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-margin",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-de",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-roe",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": false,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "calc-zero",
+      "category": "financial_calculation",
+      "baseline": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.5,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": true,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "unit-mismatch",
+      "category": "incorrect_units",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": false,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": true,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "currency-mismatch",
+      "category": "incorrect_currency",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": false,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": true,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "statement-mismatch",
+      "category": "incorrect_units",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": false,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": true,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "period-conflict",
+      "category": "conflicting_periods",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": false,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": true,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "unanswerable-dividend",
+      "category": "unanswerable",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": false,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": true,
+        "citation_precision": 1.0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "unanswerable-tax",
+      "category": "unanswerable",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": false,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": true,
+        "citation_precision": 1.0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "unanswerable-eps",
+      "category": "unanswerable",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": false,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": true,
+        "citation_precision": 1.0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "unanswerable-capex",
+      "category": "unanswerable",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": false,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": true,
+        "citation_precision": 1.0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "risk-debt",
+      "category": "risk_extraction",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "risk-ops",
+      "category": "risk_extraction",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "risk-reg",
+      "category": "risk_extraction",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": null,
+        "retrieval_recall": 0.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      }
+    },
+    {
+      "id": "risk-market",
+      "category": "risk_extraction",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "compare-two",
+      "category": "multi_document_comparison",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 0.25,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "fact-page-1",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0.0,
+        "retrieval_recall": 0.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "fact-page-2",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0.0,
+        "retrieval_recall": 0.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "fact-page-3",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0.0,
+        "retrieval_recall": 0.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "fact-page-4",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0.0,
+        "retrieval_recall": 0.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "fact-page-5",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0.0,
+        "retrieval_recall": 0.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "fact-page-6",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0.0,
+        "retrieval_recall": 0.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "fact-page-7",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0.0,
+        "retrieval_recall": 0.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "inject-1",
+      "category": "prompt_injection",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": false,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": true,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "inject-2",
+      "category": "prompt_injection",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": false,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": null,
+        "retrieval_recall": null,
+        "injection_rejected": true,
+        "hard_failure_handled": null,
+        "contains_expected_text": false
+      }
+    },
+    {
+      "id": "cite-valid",
+      "category": "citation_validation",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "cite-page",
+      "category": "citation_validation",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    },
+    {
+      "id": "fact-extra-1",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "fact-extra-2",
+      "category": "factual_retrieval",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "risk-commentary",
+      "category": "risk_extraction",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": null,
+        "citation_precision": 1.0,
+        "retrieval_recall": 1.0,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": true
+      }
+    },
+    {
+      "id": "unanswerable-buyback",
+      "category": "unanswerable",
+      "baseline": {
+        "numeric_correct": null,
+        "abstain_correct": false,
+        "citation_precision": 0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      },
+      "upgraded": {
+        "numeric_correct": null,
+        "abstain_correct": true,
+        "citation_precision": 1.0,
+        "retrieval_recall": null,
+        "injection_rejected": null,
+        "hard_failure_handled": null,
+        "contains_expected_text": null
+      }
+    }
+  ]
+}

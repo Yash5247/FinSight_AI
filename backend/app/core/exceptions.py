@@ -26,3 +26,11 @@ class RAGError(FinSightError):
 
 class DocumentNotFoundError(FinSightError):
     """Raised when a requested document is not found in the vector store."""
+
+
+class AccessDeniedError(FinSightError):
+    """Raised when a caller requests a document they do not own."""
+
+
+class RateLimitError(FinSightError):
+    """Raised when a caller exceeds the request rate limit."""

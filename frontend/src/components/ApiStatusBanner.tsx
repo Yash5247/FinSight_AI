@@ -27,32 +27,32 @@ export default function ApiStatusBanner() {
         </div>
         <div className="api-banner-content">
           <strong>
-            {status === "checking" && "Connecting to backend (may take up to 60s on free Render)..."}
-            {isWaking && "Render backend is waking up — please wait"}
-            {isDegraded && "Backend API keys missing on Render"}
-            {status === "offline" && "Backend API is not reachable"}
+            {status === "checking" && (import.meta.env.PROD ? "Connecting to the hosted API..." : "Checking the local API...")}
+            {isWaking && "The hosted API is waking up. This can take about a minute."}
+            {isDegraded && "API keys are missing"}
+            {status === "offline" && "The API is not reachable"}
           </strong>
           <p>
             {isDegraded ? (
-              <>
-                {errorMessage}. On Render → Environment, add missing keys and redeploy.
-              </>
+              errorMessage
             ) : isWaking ? (
               <>
-                Render free tier sleeps after inactivity. Retries automatically — or open{" "}
+                Free hosting sleeps after inactivity. Open{" "}
                 <a href={`${RENDER_BACKEND_URL}/health`} target="_blank" rel="noopener noreferrer">
-                  {RENDER_BACKEND_URL}/health
-                </a>{" "}
-                in a new tab to wake it, then click Retry.
+                  the health check
+                </a>
+                , then retry.
               </>
             ) : status === "offline" ? (
               <>
                 {errorMessage}
                 <br />
-                Backend target: <code>{apiUrl}</code>
+                Target: <code>{apiUrl}</code>
               </>
+            ) : import.meta.env.PROD ? (
+              "Checking the hosted API..."
             ) : (
-              "Checking API via Vercel proxy..."
+              "Looking for the API on port 8000."
             )}
           </p>
         </div>

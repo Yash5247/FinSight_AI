@@ -12,7 +12,7 @@ import {
   Zap,
 } from "lucide-react";
 import AnimatedBackground from "./ui/AnimatedBackground";
-import GradientText from "./ui/GradientText";
+import ShinyText from "./react-bits/ShinyText";
 import SpotlightCard from "./ui/SpotlightCard";
 import FadeIn from "./ui/FadeIn";
 import Badge from "./ui/Badge";
@@ -84,7 +84,7 @@ export default function HomePage() {
         <FadeIn>
           <Badge variant="accent">
             <Sparkles size={14} />
-            Enterprise-Grade RAG Platform
+            Cited financial research
           </Badge>
         </FadeIn>
 
@@ -92,7 +92,9 @@ export default function HomePage() {
           <h1 className="hero-title">
             Turn Annual Reports into
             <br />
-            <GradientText as="span">Actionable Financial Insights</GradientText>
+            <ShinyText color="#6ee7b7" shineColor="#e0f2fe" speed={2.6} shineWidth={28}>
+              Actionable Financial Insights
+            </ShinyText>
           </h1>
         </FadeIn>
 
@@ -119,7 +121,7 @@ export default function HomePage() {
             {[
               { value: "6+", label: "Core RAG Pipeline Stages" },
               { value: "25MB", label: "Max PDF Upload Size" },
-              { value: "100%", label: "Citation-Backed Answers" },
+              { value: "85", label: "Quality gate to pass" },
             ].map((stat) => (
               <div key={stat.label} className="hero-stat">
                 <span className="hero-stat-value">{stat.value}</span>
