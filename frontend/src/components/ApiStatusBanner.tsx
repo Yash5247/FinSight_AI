@@ -11,7 +11,8 @@ export default function ApiStatusBanner() {
   if (status === "online" || dismissed) return null;
 
   const isDegraded = status === "degraded";
-  const isWaking = status === "waking" || status === "checking";
+  const isWaking = status === "waking";
+  const isChecking = status === "checking";
 
   return (
     <div className={`api-banner api-banner--${status}`}>
@@ -27,7 +28,7 @@ export default function ApiStatusBanner() {
         </div>
         <div className="api-banner-content">
           <strong>
-            {status === "checking" && (import.meta.env.PROD ? "Connecting to the hosted API..." : "Checking the local API...")}
+            {isChecking && (import.meta.env.PROD ? "Connecting to the hosted API..." : "Checking the local API...")}
             {isWaking && "The hosted API is waking up. This can take about a minute."}
             {isDegraded && "API keys are missing"}
             {status === "offline" && "The API is not reachable"}
@@ -49,8 +50,8 @@ export default function ApiStatusBanner() {
                 <br />
                 Target: <code>{apiUrl}</code>
               </>
-            ) : import.meta.env.PROD ? (
-              "Checking the hosted API..."
+            ) : isChecking ? (
+              import.meta.env.PROD ? "Checking the hosted API..." : "Looking for the API on port 8000."
             ) : (
               "Looking for the API on port 8000."
             )}

@@ -30,3 +30,7 @@ backend/benchmarks/results/work/
 
 # Personal (not for GitHub)
 INTERVIEW_PREP.md
+INTERVIEW_*.md
+
+# Personal interview preparation
+INTERVIEW_*.md

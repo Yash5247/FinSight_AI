@@ -6,9 +6,10 @@ from pydantic import BaseModel, Field
 
 
 class HealthResponse(BaseModel):
-    """Health check response."""
+    """Liveness payload. HTTP 200 means the process is up. It does not call OpenAI or Pinecone."""
 
     status: str = Field(..., examples=["ok", "degraded"])
+    live: bool = True
     version: str
     environment: str
     pinecone_index: str

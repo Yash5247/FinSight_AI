@@ -1,0 +1,12 @@
+__pycache__
+.pytest_cache
+.venv
+venv
+.env
+.env.*
+data
+*.db
+*.sqlite
+*.sqlite3
+benchmarks/results/work
+tests

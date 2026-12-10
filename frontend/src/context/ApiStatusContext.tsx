@@ -32,7 +32,7 @@ export function ApiStatusProvider({ children }: { children: ReactNode }) {
     setMissingEnv([]);
 
     try {
-      const health = await checkHealth();
+      const health = await checkHealth((phase) => setStatus(phase));
       const missing = Array.isArray(health.missing_env) ? health.missing_env : [];
       if (health.configured === false || health.status === "degraded") {
         setStatus("degraded");
@@ -48,7 +48,7 @@ export function ApiStatusProvider({ children }: { children: ReactNode }) {
       setStatus("online");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Cannot reach the backend API.";
-      if (message.includes("timed out") || message.includes("waking up")) {
+      if (message.includes("timed out") || message.includes("waking")) {
         setStatus("waking");
       } else {
         setStatus("offline");
