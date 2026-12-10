@@ -155,7 +155,15 @@ export default function UploadPage() {
 
         <div className="upload-actions">
           <Button onClick={handleUpload} disabled={!file || isUploading || !backendReady} icon={isUploading ? <Loader2 size={18} className="spin" /> : <Upload size={18} />}>
-            {isUploading ? "Processing..." : backendReady ? "Upload & Index" : "Backend Offline"}
+            {isUploading
+              ? "Processing..."
+              : apiStatus === "online"
+                ? "Upload & Index"
+                : apiStatus === "checking" || apiStatus === "waking"
+                  ? "Waiting for API"
+                  : apiStatus === "degraded"
+                    ? "API keys missing"
+                    : "Backend Offline"}
           </Button>
           {file && (
             <Button

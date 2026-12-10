@@ -1,4 +1,5 @@
 import type { ChatResponse, UploadResponse, ApiError, HealthResponse } from "../types";
+import { healthAttemptBudget, healthBackoffMs, isRetryableHealthStatus } from "./healthRetry";
 
 /** Render backend URL — used by Vercel proxy in vercel.json */
 export const RENDER_BACKEND_URL = "https://finsight-ai-iw2a.onrender.com";
@@ -25,9 +26,7 @@ export function getApiDisplayUrl(): string {
 
 const API_BASE = getApiBaseUrl();
 const HOSTED = import.meta.env.PROD;
-const RENDER_WAKE_RETRIES = HOSTED ? 4 : 1;
-const RENDER_WAKE_DELAY_MS = 8000;
-const REQUEST_TIMEOUT_MS = HOSTED ? 90000 : 8000;
+const REQUEST_TIMEOUT_MS = 90000;
 const OWNER_KEY = "finsight_owner_token";
 
 export function getOwnerToken(): string {
@@ -93,56 +92,94 @@ async function handleResponse<T>(response: Response): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+/** One attempt. Upload, chat, and research are not retried: they are not idempotent. */
 async function apiFetch(path: string, init?: RequestInit): Promise<Response> {
   const url = `${API_BASE}${path}`;
-  let lastError: unknown;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
-  for (let attempt = 1; attempt <= RENDER_WAKE_RETRIES; attempt++) {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-    try {
-      const response = await fetch(url, {
-        ...init,
-        signal: controller.signal,
-        headers: {
-          "X-Owner-Token": getOwnerToken(),
-          ...(init?.headers || {}),
-        },
-      });
-      clearTimeout(timeout);
-      return response;
-    } catch (error) {
-      clearTimeout(timeout);
-      lastError = error;
-
-      const isLastAttempt = attempt === RENDER_WAKE_RETRIES;
-      const isAbort = error instanceof DOMException && error.name === "AbortError";
-
-      if (!isLastAttempt) {
-        await sleep(RENDER_WAKE_DELAY_MS);
-        continue;
-      }
-
-      if (!HOSTED) {
-        throw new ApiConnectionError(
-          "The local API is not running. From the backend folder, run python run.py, then retry."
-        );
-      }
-
-      if (isAbort) {
-        throw new ApiConnectionError(
-          "The hosted API timed out while waking up. Open the health URL, wait for it to respond, then retry."
-        );
-      }
-
+  try {
+    return await fetch(url, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        "X-Owner-Token": getOwnerToken(),
+        ...(init?.headers || {}),
+      },
+    });
+  } catch (error) {
+    const isAbort = error instanceof DOMException && error.name === "AbortError";
+    if (!HOSTED) {
       throw new ApiConnectionError(
-        `Cannot reach the hosted API at ${getApiDisplayUrl()}. The free instance may be asleep. Retry in about a minute.`
+        isAbort
+          ? "The local API did not respond in time. Start it from the backend folder with python run.py, then retry."
+          : "The local API is not running. From the backend folder, run python run.py, then retry."
       );
     }
+    if (isAbort) {
+      throw new ApiConnectionError(
+        "The hosted API timed out. If it was asleep, wait a minute and retry this action yourself."
+      );
+    }
+    throw new ApiConnectionError(
+      `Cannot reach the hosted API at ${getApiDisplayUrl()}. The free instance may be asleep.`
+    );
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+function parseJson(text: string): unknown {
+  if (!text.trim()) return null;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+export async function checkHealth(
+  onPhase?: (phase: "checking" | "waking") => void
+): Promise<HealthResponse> {
+  const budget = healthAttemptBudget(HOSTED);
+  const started = Date.now();
+  let lastMessage = "Cannot reach the backend API.";
+
+  for (let attempt = 1; attempt <= budget.attempts; attempt++) {
+    if (Date.now() - started > budget.budgetMs) break;
+    onPhase?.(attempt === 1 ? "checking" : "waking");
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), budget.timeoutMs);
+    try {
+      const response = await fetch(`${API_BASE}/health`, {
+        signal: controller.signal,
+        headers: { "X-Owner-Token": getOwnerToken() },
+      });
+      const body = parseJson(await response.text());
+      const record = body && typeof body === "object" ? (body as HealthResponse) : null;
+      if (record && response.ok) return record;
+      const retryable = isRetryableHealthStatus(response.status) || record === null;
+      lastMessage = isRetryableHealthStatus(response.status)
+        ? `The hosted API returned HTTP ${response.status} while waking up.`
+        : record === null
+          ? `The health check did not return JSON (HTTP ${response.status}).`
+          : `The health check failed (HTTP ${response.status}).`;
+      if (!retryable || attempt === budget.attempts) break;
+    } catch (error) {
+      const isAbort = error instanceof DOMException && error.name === "AbortError";
+      lastMessage = isAbort
+        ? "The health check timed out while the API was waking up."
+        : !HOSTED
+          ? "The local API is not running. From the backend folder, run python run.py, then retry."
+          : "Cannot reach the hosted API. The free instance may be asleep.";
+      if (attempt === budget.attempts) break;
+    } finally {
+      clearTimeout(timeout);
+    }
+    await sleep(healthBackoffMs(attempt));
   }
 
-  throw lastError;
+  throw new ApiConnectionError(lastMessage);
 }
 
 export async function uploadPdf(
@@ -177,11 +214,6 @@ export async function sendChatMessage(
   });
 
   return handleResponse<ChatResponse>(response);
-}
-
-export async function checkHealth(): Promise<HealthResponse> {
-  const response = await apiFetch("/health");
-  return handleResponse<HealthResponse>(response);
 }
 
 export async function startResearch(question: string, documentIds: string[]) {

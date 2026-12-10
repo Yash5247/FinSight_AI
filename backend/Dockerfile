@@ -15,6 +15,7 @@ COPY requirements.txt .
 RUN pip install --upgrade pip && pip install -r requirements.txt
 
 COPY app ./app
+COPY rules ./rules
 COPY run.py .
 
 EXPOSE 8000

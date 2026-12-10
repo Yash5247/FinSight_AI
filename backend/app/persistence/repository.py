@@ -1,7 +1,10 @@
 """SQLite persistence for documents, chunks, runs, feedback, and rule proposals."""
 
 import json
+import logging
+import os
 import sqlite3
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
@@ -17,8 +20,20 @@ def resolve_db_path(settings: Settings) -> Path:
     path = Path(settings.sqlite_path)
     if not path.is_absolute():
         path = Path(__file__).resolve().parents[2] / path
-    path.parent.mkdir(parents=True, exist_ok=True)
-    return path
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path
+    except OSError:
+        if not (os.environ.get("RENDER") or os.environ.get("RENDER_SERVICE_ID")):
+            raise
+        fallback = Path(tempfile.gettempdir()) / "finsight.db"
+        fallback.parent.mkdir(parents=True, exist_ok=True)
+        logging.getLogger(__name__).warning(
+            "SQLite path %s is not writable. Using %s. Render disk is ephemeral, so this history disappears on restart.",
+            path,
+            fallback,
+        )
+        return fallback
 
 
 class ResearchRepository:

@@ -23,6 +23,11 @@ services:
       - key: PINECONE_REGION
         value: us-east-1
       - key: CORS_ORIGINS
-        sync: false
+        value: http://localhost:5173,https://fin-sight-ai-ivory.vercel.app
       - key: LOG_LEVEL
         value: INFO
+      # Ephemeral on the free plan. Mount a disk and change this path for durable history.
+      - key: SQLITE_PATH
+        value: /tmp/finsight.db
+      - key: RULES_DIR
+        value: rules
