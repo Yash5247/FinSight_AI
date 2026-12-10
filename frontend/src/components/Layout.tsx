@@ -1,7 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
-import { BarChart3, Home, MessageSquare, Upload } from "lucide-react";
-import AnimatedBackground from "./ui/AnimatedBackground";
+import { BarChart3, ClipboardCheck, FlaskConical, Home, MessageSquare, Upload } from "lucide-react";
 import ApiStatusBanner from "./ApiStatusBanner";
 import { useApiStatus } from "../context/ApiStatusContext";
 
@@ -13,6 +12,8 @@ const NAV = [
   { to: "/", label: "Home", icon: Home, end: true },
   { to: "/upload", label: "Upload", icon: Upload, end: false },
   { to: "/chat", label: "Chat", icon: MessageSquare, end: false },
+  { to: "/research", label: "Research", icon: FlaskConical, end: false },
+  { to: "/benchmark", label: "Benchmark", icon: ClipboardCheck, end: false },
 ];
 
 export default function Layout({ children }: LayoutProps) {
@@ -22,7 +23,6 @@ export default function Layout({ children }: LayoutProps) {
 
   return (
     <div className="layout">
-      {isHome && <AnimatedBackground />}
       <ApiStatusBanner />
       <header className="layout-header">
         <div className="layout-header-inner">

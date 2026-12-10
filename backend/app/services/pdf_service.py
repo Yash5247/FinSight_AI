@@ -44,10 +44,17 @@ class PDFService:
                 f"File exceeds maximum size of {self.MAX_FILE_SIZE_BYTES // (1024 * 1024)} MB."
             )
 
+        if b"/JavaScript" in content or b"/Launch" in content:
+            raise PDFProcessingError("PDF contains active content and was rejected.")
+
         try:
             reader = PdfReader(io.BytesIO(content))
+            if reader.is_encrypted:
+                raise PDFProcessingError("Encrypted PDFs are not supported.")
             if len(reader.pages) == 0:
                 raise PDFProcessingError("PDF contains no pages.")
+            if len(reader.pages) > 400:
+                raise PDFProcessingError("PDF exceeds the 400 page limit.")
         except PDFProcessingError:
             raise
         except Exception as exc:

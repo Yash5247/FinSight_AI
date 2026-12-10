@@ -23,5 +23,10 @@ Thumbs.db
 # Logs
 *.log
 
+# Local research history (not durable on ephemeral hosts)
+backend/data/
+backend/benchmarks/results/work/
+*.sqlite3
+
 # Personal (not for GitHub)
 INTERVIEW_PREP.md

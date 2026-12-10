@@ -1,0 +1,19 @@
+{
+  "version": "2026-12-11.1",
+  "threshold": 85,
+  "weights": {
+    "groundedness": 30,
+    "numerical_accuracy": 25,
+    "citation_validity": 20,
+    "answer_relevance": 15,
+    "completeness": 10
+  },
+  "judge_scores_are_estimates": true,
+  "hard_failures": [
+    "unsupported_material_financial_claim",
+    "invalid_evidence_identifier",
+    "incorrect_deterministic_calculation",
+    "fabricated_financial_figure",
+    "inconsistent_period_or_unit"
+  ]
+}

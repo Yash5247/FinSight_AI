@@ -1,0 +1,12 @@
+{
+  "version": "2026-12-11.1",
+  "categories": ["market", "credit_debt", "operational", "regulatory", "management_commentary"],
+  "require_evidence_id": true,
+  "keywords": {
+    "market": ["market risk", "demand", "competition"],
+    "credit_debt": ["debt", "borrowing", "liquidity", "credit"],
+    "operational": ["operational", "supply chain", "disruption"],
+    "regulatory": ["regulation", "compliance", "litigation"],
+    "management_commentary": ["management", "outlook", "commentary"]
+  }
+}

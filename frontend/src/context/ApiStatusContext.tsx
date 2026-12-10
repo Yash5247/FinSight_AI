@@ -33,11 +33,15 @@ export function ApiStatusProvider({ children }: { children: ReactNode }) {
 
     try {
       const health = await checkHealth();
-      if (!health.configured) {
+      const missing = Array.isArray(health.missing_env) ? health.missing_env : [];
+      if (health.configured === false || health.status === "degraded") {
         setStatus("degraded");
-        setMissingEnv(health.missing_env);
+        setMissingEnv(missing);
+        const where = import.meta.env.PROD ? "on the host" : "in backend/.env";
         setErrorMessage(
-          `Backend is running but missing API keys on Render: ${health.missing_env.join(", ")}`
+          missing.length
+            ? `The API is running, but these variables are missing ${where}: ${missing.join(", ")}.`
+            : `The API is running in a limited mode. Add the required keys ${where} and restart.`
         );
         return;
       }

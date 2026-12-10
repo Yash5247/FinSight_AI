@@ -11,14 +11,17 @@ from app import __version__
 from app.config import get_settings
 from app.core.configuration import ConfigurationError
 from app.core.exceptions import (
+    AccessDeniedError,
     DocumentNotFoundError,
     FinSightError,
     PDFProcessingError,
     RAGError,
+    RateLimitError,
     VectorStoreError,
 )
 from app.logging_config import get_logger, setup_logging
-from app.routes import chat, health, upload
+from app.research.rules_loader import load_rules
+from app.routes import benchmarks, chat, health, research, rules, upload
 
 logger = get_logger(__name__)
 
@@ -39,6 +42,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         )
     else:
         logger.info("All required environment variables are configured")
+
+    try:
+        bundle = load_rules(settings.rules_dir)
+        app.state.rules_version = bundle.version
+        logger.info("Validated research rules version %s", bundle.version)
+    except Exception as exc:
+        app.state.rules_version = None
+        logger.error("Research rules failed validation: %s", exc)
 
     yield
     logger.info("Shutting down FinSight AI")
@@ -104,9 +115,20 @@ def create_app() -> FastAPI:
     async def finsight_error_handler(request: Request, exc: FinSightError) -> JSONResponse:
         return JSONResponse(status_code=500, content={"detail": exc.message, "error_type": "FinSightError"})
 
+    @app.exception_handler(AccessDeniedError)
+    async def access_handler(request: Request, exc: AccessDeniedError) -> JSONResponse:
+        return JSONResponse(status_code=403, content={"detail": exc.message, "error_type": "AccessDeniedError"})
+
+    @app.exception_handler(RateLimitError)
+    async def rate_handler(request: Request, exc: RateLimitError) -> JSONResponse:
+        return JSONResponse(status_code=429, content={"detail": exc.message, "error_type": "RateLimitError"})
+
     app.include_router(health.router)
     app.include_router(upload.router)
     app.include_router(chat.router)
+    app.include_router(research.router)
+    app.include_router(rules.router)
+    app.include_router(benchmarks.router)
 
     return app
 

@@ -1,0 +1,7 @@
+{
+  "version": "2026-12-11.1",
+  "description": "Every material claim must point at a real evidence identifier.",
+  "require_evidence_ids": true,
+  "allow_empty_citations_on_abstain": true,
+  "max_excerpt_chars": 400
+}

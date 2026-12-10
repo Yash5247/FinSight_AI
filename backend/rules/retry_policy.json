@@ -1,0 +1,7 @@
+{
+  "version": "2026-12-11.1",
+  "max_retries": 2,
+  "retry_on_hard_failure": true,
+  "retrieve_again_on_retry": true,
+  "never_label_failed_answer_verified": true
+}
